@@ -32,6 +32,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Sign APK and prepare signing key
+        id: signing
         env:
           KEYSTORE_B64: ${{ secrets.ORALIS_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ORALIS_KEYSTORE_PASSWORD }}
@@ -46,12 +47,13 @@ jobs:
             KS_PASS="$KEYSTORE_PASSWORD"
             ALIAS="$KEY_ALIAS"
             KEY_PASS="$KEY_PASSWORD"
+            echo "generated_key=false" >> "$GITHUB_OUTPUT"
           else
             keytool -genkeypair -v -keystore release/oralis-signing.jks -storepass oralis-temp-2026 -alias oralis -keypass oralis-temp-2026 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ORALIS, OU=Android, O=ORALIS, L=Hamburg, C=DE"
             KS_PASS="oralis-temp-2026"
             ALIAS="oralis"
             KEY_PASS="oralis-temp-2026"
-            echo "First build key generated. Download and securely back up the signing-key artifact. Configure repository secrets before subsequent releases."
+            echo "generated_key=true" >> "$GITHUB_OUTPUT"
             echo "ORALIS_KEYSTORE_BASE64: base64 encoding of ORALIS-signing-key.jks" > release/KEY-INSTRUCTIONS.txt
             echo "ORALIS_KEYSTORE_PASSWORD and ORALIS_KEY_PASSWORD: oralis-temp-2026" >> release/KEY-INSTRUCTIONS.txt
             echo "ORALIS_KEY_ALIAS: oralis" >> release/KEY-INSTRUCTIONS.txt
@@ -60,7 +62,7 @@ jobs:
           "$BUILD_TOOLS/apksigner" sign --ks release/oralis-signing.jks --ks-key-alias "$ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" --out release/ORALIS-v1-signed.apk "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose release/ORALIS-v1-signed.apk
           sha256sum release/ORALIS-v1-signed.apk > release/SHA256SUMS.txt
-          if [ -z "${KEYSTORE_B64:-}" ]; then cp release/oralis-signing.jks release/ORALIS-signing-key.jks; fi
+          if [ "${{ steps.signing.outputs.generated_key }}" = "true" ]; then cp release/oralis-signing.jks release/ORALIS-signing-key.jks; fi
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
@@ -70,7 +72,7 @@ jobs:
             release/SHA256SUMS.txt
           retention-days: 30
       - name: Upload first-build signing key
-        if: ${{ !env.KEYSTORE_B64 }}
+        if: steps.signing.outputs.generated_key == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ORALIS-signing-key-BACKUP-PRIVATE
