@@ -26,6 +26,11 @@ jobs:
           npx cap init ORALIS com.oralis.game --web-dir dist
           npx cap add android
           npx cap sync android
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Build APK
         run: |
           cd android
