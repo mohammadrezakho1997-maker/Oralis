@@ -1,0 +1,6 @@
+{
+  "name": "ORALIS",
+  "description": "A realistic 3D science-fiction biological exploration game set in a microscopic alien ecosystem where Oralis absorbs environmental materials to evolve.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
