@@ -17,12 +17,12 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
       - name: Build web game
         run: npm run build
       - name: Package with Capacitor
         run: |
-          npm install --no-save @capacitor/core @capacitor/android @capacitor/cli
+          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/android @capacitor/cli
           npx cap init ORALIS com.oralis.game --web-dir dist
           npx cap add android
           npx cap sync android
