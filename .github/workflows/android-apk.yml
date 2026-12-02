@@ -42,6 +42,7 @@ jobs:
           set -euo pipefail
           mkdir -p release
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          GENERATED_KEY=false
           if [ -n "${KEYSTORE_B64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ] && [ -n "${KEY_ALIAS:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > release/oralis-signing.jks
             KS_PASS="$KEYSTORE_PASSWORD"
@@ -53,7 +54,7 @@ jobs:
             KS_PASS="oralis-temp-2026"
             ALIAS="oralis"
             KEY_PASS="oralis-temp-2026"
-            echo "generated_key=true" >> "$GITHUB_OUTPUT"
+            GENERATED_KEY=true
             echo "ORALIS_KEYSTORE_BASE64: base64 encoding of ORALIS-signing-key.jks" > release/KEY-INSTRUCTIONS.txt
             echo "ORALIS_KEYSTORE_PASSWORD and ORALIS_KEY_PASSWORD: oralis-temp-2026" >> release/KEY-INSTRUCTIONS.txt
             echo "ORALIS_KEY_ALIAS: oralis" >> release/KEY-INSTRUCTIONS.txt
@@ -62,7 +63,8 @@ jobs:
           "$BUILD_TOOLS/apksigner" sign --ks release/oralis-signing.jks --ks-key-alias "$ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" --out release/ORALIS-v1-signed.apk "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose release/ORALIS-v1-signed.apk
           sha256sum release/ORALIS-v1-signed.apk > release/SHA256SUMS.txt
-          if [ "${{ steps.signing.outputs.generated_key }}" = "true" ]; then cp release/oralis-signing.jks release/ORALIS-signing-key.jks; fi
+          if [ "$GENERATED_KEY" = "true" ]; then cp release/oralis-signing.jks release/ORALIS-signing-key.jks; fi
+          echo "generated_key=$GENERATED_KEY" >> "$GITHUB_OUTPUT"
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
