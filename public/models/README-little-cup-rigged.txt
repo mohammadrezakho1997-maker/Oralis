@@ -1,0 +1,1 @@
+Place the binary asset little-cup-rigged.glb in this directory using GitHub web upload or Git LFS. Do not convert the GLB to text. Expected asset: latest exported animated Little Cup GLB supplied by the project owner. The game should load it from /models/little-cup-rigged.glb after the binary upload is completed.
